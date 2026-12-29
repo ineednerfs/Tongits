@@ -1,0 +1,40 @@
+# Builds the APK and the update files, and releases them. Runs when the version in game/version.js goes up.
+name: Release
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: release
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        name: Is this version new?
+        run: |
+          v=$(sed -n "s/.*GAME_VERSION = '\([0-9.]*\)'.*/\1/p" game/version.js)
+          echo "ver=$v" >> "$GITHUB_OUTPUT"
+          if gh release view "v$v" >/dev/null 2>&1; then echo "new=no" >> "$GITHUB_OUTPUT"; echo "v$v is already released"; else echo "new=yes" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.v.outputs.new == 'yes'
+        run: test -n "$KEY_PASSWORD" || { echo "::error::Add the KEY_PASSWORD secret in the repository settings first."; exit 1; }
+      - if: steps.v.outputs.new == 'yes'
+        uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - if: steps.v.outputs.new == 'yes'
+        uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: 8.11.1 }
+      - if: steps.v.outputs.new == 'yes'
+        name: Pack the game
+        run: |
+          curl -fsSL --retry 3 -o /tmp/jersey10.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/jersey10/Jersey10-Regular.ttf
+          ./pack.sh /tmp/jersey10.ttf
+      - if: steps.v.outputs.new == 'yes'
+        name: Build the APK
+        run: cd android && gradle --no-daemon assembleRelease && cp app/build/outputs/apk/release/app-release.apk ../build/out/Tongits.apk
+      - if: steps.v.outputs.new == 'yes'
+        name: Release
+        run: gh release create "v${{ steps.v.outputs.ver }}" build/out/Tongits.apk build/out/game.zip build/out/game.zip.sig build/out/update.properties --title "Tongits v${{ steps.v.outputs.ver }}" --notes "Install or update with Tongits.apk." --latest

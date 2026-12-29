@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="night">#0D0F22</color>
+    <color name="icon_back">#B3262F</color>
+    <!-- Raise this only when the app itself changes. Updates that need a newer app then send players to the new APK. -->
+    <integer name="shell">1</integer>
+    <style name="Game" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/night</item>
+        <item name="android:statusBarColor">@color/night</item>
+        <item name="android:navigationBarColor">@color/night</item>
+    </style>
+</resources>
