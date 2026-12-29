@@ -178,20 +178,51 @@ function suit(P, s, x, y, n, c, hi) { // n pixels wide and tall
   const m = (n - 1) / 2; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) if (suitAt(s, (i - m) / m, (j - m) / m)) P.p(x + i, y + j, c);
   if (hi) { const k = Math.max(2, Math.round(n * .09)), [a, b] = [[.34, .42], [.2, .22], [.4, .14], [.4, .3]][s]; P.r(x + Math.round(n * a), y + Math.round(n * b), k, k, hi); }
 }
-function cardPix(id) { // big rank and suit in the corner, one clear picture, plain face
-  const r = id % 13 + 1, s = id / 13 | 0, [c, l] = SUITC[s], P = blank('#ffffff', '#b9b4c4');
+/* Card styles. Each has a paper, an edge, inks for black and red suits, a small emblem and its own back. */
+const BLK = ['#2c2b38', '#7d7b90'], RED = ['#e0262f', '#ff8a7d'];
+function frameBack(edge, dark, fill) { return blank(edge === '#fff' ? '#fff' : edge, '#b9b4c4').r(4, 4, 56, 79, dark).r(6, 6, 52, 75, fill); }
+function sun8(P, x, y, r, c) { for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, q = (k, o) => [x + Math.cos(a + o) * k, y + Math.sin(a + o) * k]; P.tri(...q(r, 0), ...q(r * .6, -.35), ...q(r * .6, .35), c); } return P.e(x, y, r * .58, r * .58, c); }
+function fish(P, x, y, c, d, k = 1) { return P.e(x, y, 6 * k, 3.4 * k, c).tri(x + 4 * k, y, x + 9 * k, y - 4 * k, x + 9 * k, y + 4 * k, d).r(x - 4 * k, y - 1, 1, 1, '#1b1a2c'); }
+const STYLES = {
+  classic: { name: 'Classic', paper: '#ffffff', edge: '#b9b4c4', ink: [BLK, RED], back() {
+    const P = frameBack('#fff', '#2c2b38', '#d42a35'); for (const x of [13, 51]) for (const y of [13, 74]) P.e(x, y, 3.4, 3.4, '#ffc62e');
+    P.e(32, 43, 20, 20, '#2c2b38'); parol(P, 32, 44, 17); return P;
+  } },
+  banig: { name: 'Banig', paper: '#fbeccb', edge: '#a9683a', ink: [['#3a2418', '#94684a'], ['#c4252f', '#f08070']], mark(P) { // woven mat
+    for (let y = -10; y <= 10; y++) for (let x = -10; x <= 10; x++) if (Math.abs(x) + Math.abs(y) <= 10) P.p(48 + x, 15 + y, ['#c4252f', '#e0a24a', '#2b8a5c', '#e0a24a'][((x + 40 >> 2) + (y + 40 >> 2)) % 4]);
+  }, back() {
+    const P = frameBack('#fbeccb', '#5f3518', '#e0a24a'), c = ['#e8b869', '#c4252f', '#e8b869', '#2b8a5c']; for (let y = 6; y < 81; y++) for (let x = 6; x < 58; x++) P.p(x, y, c[(Math.abs(x - 32) + Math.abs(y - 43) >> 3) % 4]);
+    for (let y = -17; y <= 17; y++) for (let x = -17; x <= 17; x++) if (Math.abs(x) + Math.abs(y) <= 17) P.p(32 + x, 43 + y, Math.abs(x) + Math.abs(y) > 14 ? '#5f3518' : '#fbeccb'); return sun8(P, 32, 43, 10, '#d98a12');
+  } },
+  gabi: { name: 'Gabi', paper: '#232a4d', edge: '#6f7fc0', ink: [['#eef1ff', '#ffffff'], ['#ff5a63', '#ffb0a8']], mark(P) { // night sky
+    P.e(47, 14, 8, 8, '#ffe48a').e(51, 11.5, 7, 7, '#232a4d'); for (const [x, y] of [[56, 22], [37, 8], [57, 7]]) P.p(x, y, '#fff').p(x - 1, y, '#8fa2ea').p(x + 1, y, '#8fa2ea').p(x, y - 1, '#8fa2ea').p(x, y + 1, '#8fa2ea');
+  }, back() {
+    const P = frameBack('#6f7fc0', '#10142e', '#1c2347'); P.e(32, 40, 17, 17, '#2c3873').e(32, 40, 13, 13, '#ffe48a').e(38, 36, 11, 11, '#2c3873');
+    for (const [x, y] of [[13, 13], [50, 15], [22, 17], [44, 66], [14, 64], [30, 71], [52, 56], [11, 38], [36, 12], [53, 30]]) P.p(x, y, '#fff').p(x - 1, y, '#a9b8ff').p(x + 1, y, '#a9b8ff').p(x, y - 1, '#a9b8ff').p(x, y + 1, '#a9b8ff');
+    for (let x = 6; x < 58; x++) { const h = Math.round(5 + 3 * Math.sin(x / 5) + 2 * Math.sin(x / 2.3)); P.r(x, 81 - h, 1, h, '#10142e'); } return P;
+  } },
+  fiesta: { name: 'Fiesta', paper: '#ffffff', edge: '#e05a9b', ink: [BLK, RED], mark(P) { // street bunting
+    ['#e0262f', '#ffc62e', '#2f7fe0', '#2ba36b'].forEach((c, i) => P.tri(30 + i * 8, 5, 37 + i * 8 - 1, 5, 33 + i * 8, 14, c)); P.r(29, 4, 33, 1, '#2c2b38');
+  }, back() {
+    const P = frameBack('#fff', '#2c2b38', '#fff'), c = ['#e0262f', '#ffc62e', '#2f7fe0', '#ff8fb3', '#2ba36b', '#f08a1d']; for (let y = 6; y < 81; y++) for (let x = 6; x < 58; x++) P.p(x, y, c[Math.floor((Math.atan2(y - 43.5, x - 32.5) / Math.PI + 1) * 6) % 6]);
+    P.e(32, 43, 19, 19, '#2c2b38').e(32, 43, 17.4, 17.4, '#fff'); parol(P, 32, 44, 16); return P;
+  } },
+  ginto: { name: 'Ginto', paper: '#ffe9a6', edge: '#b57a10', ink: [['#33210a', '#8a6524'], ['#b5121f', '#ef7a68']], mark(P) { sun8(P, 48, 15, 11, '#d98a12').e(48, 15, 4, 4, '#fff6d6'); }, back() { // gold
+    const P = frameBack('#ffd75e', '#5a3a06', '#e8a71c'); for (const x of [6, 48]) for (const y of [6, 71]) P.r(x, y, 10, 10, '#ffd75e').r(x + 2, y + 2, 6, 6, '#b57a10'); P.e(32, 43, 21, 21, '#5a3a06').e(32, 43, 19, 19, '#8c1722'); return sun8(P, 32, 43, 17, '#ffc62e').e(32, 43, 6, 6, '#fff0a0');
+  } },
+  dagat: { name: 'Dagat', paper: '#e6f8fb', edge: '#1f8fa8', ink: [['#0f3350', '#5b8fb0'], ['#e2343c', '#ff9a8c']], mark(P) { fish(P, 45, 11, '#f08a1d', '#ffc62e'); for (const [x, y, r] of [[36, 19, 1.5], [40, 23, 1], [55, 21, 2]]) P.e(x, y, r, r, '#8fd6e4'); }, back() { // sea
+    const P = frameBack('#e6f8fb', '#0f3350', '#1f8fa8'), c = ['#38b3c8', '#1f8fa8', '#176f93', '#4fc6d4']; for (let j = 0; j < 9; j++) for (let i = -1; i < 6; i++) { const x = 10 + i * 12 + (j % 2) * 6, y = 14 + j * 9; for (const [r, q] of [[7, '#e6f8fb'], [6, c[j % 4]], [3, '#e6f8fb'], [2, c[(j + 1) % 4]]]) P.e(x, y, r, r, q, (a, b) => a > 5 && a < 58 && b > 5 && b < 81); }
+    P.e(32, 43, 17, 17, '#0f3350').e(32, 43, 15.4, 15.4, '#e6f8fb'); return fish(P, 30, 43, '#f08a1d', '#ffc62e', 1.35);
+  } }
+};
+let STYLE = 'classic';
+function cardPix(id, st = STYLE) { // big rank and suit in the corner, one clear picture, plain face
+  const r = id % 13 + 1, s = id / 13 | 0, Z = STYLES[st], [c, l] = Z.ink[s % 2], P = blank(Z.paper, Z.edge); if (Z.mark) Z.mark(P);
   if (r > 10) P.put(court(r, s), 14, 39, 0, 0, 48, 47);
-  else if (r === 1) {
-    const cx = 40, cy = 60; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, q = (k, o) => [cx + Math.cos(a + o) * k, cy + Math.sin(a + o) * k]; P.tri(...q(22.5, 0), ...q(14, -.3), ...q(14, .3), '#ffc62e'); }
-    P.e(cx, cy, 16.4, 16.4, '#ffc62e').e(cx, cy, 14.4, 14.4, '#fff6d6'); suit(P, s, cx - 9, cy - 9, 19, c, l);
-  } else suit(P, s, 25, 46, 35, c, l);
+  else if (r === 1) { sun8(P, 40, 60, 22.5, '#ffc62e').e(40, 60, 16.4, 16.4, '#ffc62e').e(40, 60, 14.4, 14.4, '#fff6d6'); suit(P, s, 31, 51, 19, ...SUITC[s]); }
+  else suit(P, s, 25, 46, 35, c, l);
   P.bmp(4, 4, GL[RN[r]], c, 3); suit(P, s, 4, 27, 15, c);
   return corners(P);
-}
-function backPix() { // plain red with a parol star
-  const P = blank('#fff', '#b9b4c4'); P.r(4, 4, 56, 79, '#2c2b38').r(6, 6, 52, 75, '#d42a35');
-  for (const x of [13, 51]) for (const y of [13, 74]) P.e(x, y, 3.4, 3.4, '#ffc62e');
-  P.e(32, 43, 20, 20, '#2c2b38'); parol(P, 32, 44, 17); return corners(P);
 }
 function parol(P, cx, cy, R, rot = 0) {
   const pt = (k, i) => [cx + Math.sin(rot + i * Math.PI / 5) * k, cy - Math.cos(rot + i * Math.PI / 5) * k], cols = ['#ffcf4a', '#ef3e45', '#4fbfa8', '#ff8fb3', '#f08a1d'];
@@ -204,5 +235,5 @@ function parolPix() {
   parol(P, 36, 34, 29); return P.outline(INK);
 }
 const cardCv = {};
-function cardCanvas(id) { if (!cardCv[id]) cardCv[id] = (id < 0 ? backPix() : cardPix(id)).draw(document.createElement('canvas')); return cardCv[id]; }
+function cardCanvas(id, st = STYLE) { const k = st + id; if (!cardCv[k]) cardCv[k] = (id < 0 ? corners(STYLES[st].back()) : cardPix(id, st)).draw(document.createElement('canvas')); return cardCv[k]; }
 function copyCv(src, cv = document.createElement('canvas')) { cv.width = src.width; cv.height = src.height; cv.getContext('2d').drawImage(src, 0, 0); return cv; }

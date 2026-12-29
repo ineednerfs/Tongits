@@ -76,7 +76,7 @@ function runPic(t, id) {
   return rcCache[k] = P.draw(document.createElement('canvas'));
 }
 function runCard(c) { // a deck card, with its blessing shown on the face
-  const k = 'c' + c.r + '_' + c.s + c.e; if (rcCache[k]) return rcCache[k]; const P = cardPix(c.s * 13 + c.r - 1), T = { perlas: ['#dcecff', '#8fc0f5'], ginto: ['#ffe9a0', '#e0a21c'], kristal: ['#c9f5f7', '#37b6c4'], bahaghari: ['#fff0f6', '#ff8fb3'] }[c.e];
+  const k = 'c' + STYLE + c.r + '_' + c.s + c.e; if (rcCache[k]) return rcCache[k]; const P = cardPix(c.s * 13 + c.r - 1, c.e ? 'classic' : STYLE), T = { perlas: ['#dcecff', '#8fc0f5'], ginto: ['#ffe9a0', '#e0a21c'], kristal: ['#c9f5f7', '#37b6c4'], bahaghari: ['#fff0f6', '#ff8fb3'] }[c.e];
   if (T) { for (let i = 0; i < P.d.length; i++) if (P.d[i] === '#ffffff') P.d[i] = T[0]; const C5 = [R1, '#f08a1d', Y1, G1, B1, '#8b5cc7']; for (let y = 2; y < 85; y++) for (let x = 1; x < 63; x++) if ((x < 3 || x > 60 || y < 4 || y > 82) && P.g(x, y)) P.p(x, y, c.e === 'bahaghari' ? C5[(x + y >> 3) % 6] : T[1]); P.e(53, 11, 5, 5, T[1]).e(53, 11, 3, 3, c.e === 'bahaghari' ? G1 : T[0]).p(52, 10, '#fff'); }
   return rcCache[k] = P.draw(document.createElement('canvas'));
 }

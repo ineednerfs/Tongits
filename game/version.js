@@ -1,4 +1,4 @@
 /* The one place that holds the version. Raise it for every update, and say what changed. */
 'use strict';
-const GAME_VERSION = '1.0.1';
-const GAME_NOTES = 'New app icon: a card with the Filipino flag. | The new icon needs a new install. Tap Update Now, then open the downloaded file and tap Install.';
+const GAME_VERSION = '1.1.0';
+const GAME_NOTES = 'Classic Tongits now has XP and 10 ranks. | See your rank and your rivals at the table. | 5 new card styles in Settings: Banig, Gabi, Fiesta, Ginto and Dagat.';

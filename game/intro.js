@@ -40,7 +40,7 @@
     later(1900, () => { document.body.classList.remove('titling'); SND.play('draw'); layout(); });                       // the fan of cards
     move($('mb'), [{ transform: 'translateY(70px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 320, delay: 2250, easing: 'ease-out' });
     ['bplay', 'bset', 'bhow'].forEach((b, i) => { move($(b), pop, { duration: 360, delay: 2520 + i * 260 }); later(2560 + i * 260, () => SND.play('pick')); });
-    move($('ver'), [{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 3150 });
+    for (const b of ['ver', 'mrank']) move($(b), [{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 3150 });
     later(3420, finish);
   }
   function finish() { timers.splice(0).forEach(clearTimeout); run.splice(0).forEach(a => { try { a.finish(); a.cancel(); } catch (e) { } }); document.body.classList.remove('titling', 'opening'); menu.classList.remove('busy'); if (screen === 'menu') resize(); removeEventListener('pointerdown', skip, true); removeEventListener('keydown', skip, true); }
