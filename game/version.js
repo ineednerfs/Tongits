@@ -1,4 +1,4 @@
 /* The one place that holds the version. Raise it for every update, and say what changed. */
 'use strict';
-const GAME_VERSION = '1.1.0';
-const GAME_NOTES = 'Classic Tongits now has XP and 10 ranks. | See your rank and your rivals at the table. | 5 new card styles in Settings: Banig, Gabi, Fiesta, Ginto and Dagat.';
+const GAME_VERSION = '1.2.0';
+const GAME_NOTES = 'Player levels in Classic Tongits, from 1 all the way to 999. | Ranks now unlock at set levels. Reach level 999 to become Alamat. | Your XP carries over.';

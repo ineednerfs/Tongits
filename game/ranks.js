@@ -1,9 +1,11 @@
 /* XP and ranks for Classic Tongits. Only the numbers and badges live here; game.js shows them. */
 'use strict';
-const RANKS = [['Baguhan', 'Newcomer', 0], ['Kalaro', 'Playmate', 100], ['Suki', 'Regular', 300], ['Palaban', 'Fighter', 700], ['Batikan', 'Veteran', 1400], ['Bihasa', 'Skilled', 2500], ['Dalubhasa', 'Expert', 4200], ['Maestro', 'Master', 6500], ['Kampeon', 'Champion', 9500], ['Alamat', 'Legend', 14000]];
+const RANKS = [['Baguhan', 'Newcomer', 1], ['Kalaro', 'Playmate', 5], ['Suki', 'Regular', 15], ['Palaban', 'Fighter', 30], ['Batikan', 'Veteran', 60], ['Bihasa', 'Skilled', 100], ['Dalubhasa', 'Expert', 200], ['Maestro', 'Master', 350], ['Kampeon', 'Champion', 600], ['Alamat', 'Legend', 999]]; // the level each rank starts at
+const TOP = 999, needXp = l => 25 + l, xpAt = l => 25 * (l - 1) + l * (l - 1) / 2; // XP from level l to the next, and XP to reach level l
 const XP_WIN = [20, 35, 60], XP_PLAY = [5, 8, 12]; // easy, medium, hard
-const rankAt = xp => { let i = 0; while (i < 9 && xp >= RANKS[i + 1][2]) i++; return i; };
-const rankPart = xp => { const i = rankAt(xp); return i === 9 ? 100 : Math.floor((xp - RANKS[i][2]) / (RANKS[i + 1][2] - RANKS[i][2]) * 100); };
+const levelAt = xp => { let l = Math.max(1, Math.min(TOP, Math.floor((-49 + Math.sqrt(2601 + 8 * xp)) / 2))); while (l < TOP && xp >= xpAt(l + 1)) l++; while (l > 1 && xp < xpAt(l)) l--; return l; };
+const rankOf = l => { let i = 0; while (i < 9 && l >= RANKS[i + 1][2]) i++; return i; }, rankAt = xp => rankOf(levelAt(xp));
+const levelPart = xp => { const l = levelAt(xp); return l === TOP ? 100 : Math.floor((xp - xpAt(l)) / needXp(l) * 100); };
 /* What a finished hand is worth to seat 0. Returns [[reason, points], ...] */
 function xpFor(o, diff, streak) {
   if (o.winner !== 0) return [[o.burned[0] ? 'Played, but burned' : 'Hand played', o.burned[0] ? 2 : XP_PLAY[diff]]];
