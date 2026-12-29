@@ -9,14 +9,14 @@ const BG = (() => {
   function build() { // also runs again after the phone takes the graphics away and gives them back
     ok = false; u = null;
     const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; }, P = gl.createProgram();
-    gl.attachShader(P, sh(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));
+    gl.attachShader(P, sh(gl.VERTEX_SHADER, 'attribute vec2 spot;void main(){gl_Position=vec4(spot,0.,1.);}'));
     gl.attachShader(P, sh(gl.FRAGMENT_SHADER, `precision highp float;uniform vec2 r;uniform float t;uniform vec3 a,b,c;
 void main(){vec2 p=(gl_FragCoord.xy-.5*r)/min(r.x,r.y);float d=length(p);float g=atan(p.y,p.x)+2.6*exp(-d*1.1)+t*.045;p=d*vec2(cos(g),sin(g))*4.2;
 vec2 q=p;for(int i=0;i<5;i++){float k=float(i);q+=.62*sin(q.yx*(1.05+.13*k)+vec2(t*.21+k,t*-.17+k*1.7));}
 float v=.5+.5*sin(q.x*.9+q.y*.7),w=.5+.5*sin(length(q-p)*2.1-t*.2);
 vec3 o=mix(b,a,smoothstep(.38,.62,v));o=mix(o,c,smoothstep(.55,.85,w)*.85);o+=.13*smoothstep(.93,1.,v)*(1.-w);o=floor(o*22.+.5)/22.;gl_FragColor=vec4(o*(1.-.18*d),1.);}`));
     gl.linkProgram(P); if (!gl.getProgramParameter(P, gl.LINK_STATUS)) { console.warn('Background: using the simple version.', gl.getProgramInfoLog(P)); return; } gl.useProgram(P); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    const l = gl.getAttribLocation(P, 'a'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0); u = Object.fromEntries([...'rtabc'].map(n => [n, gl.getUniformLocation(P, n)])); ok = true;
+    const l = gl.getAttribLocation(P, 'spot'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0); u = Object.fromEntries([...'rtabc'].map(n => [n, gl.getUniformLocation(P, n)])); ok = true;
   }
   if (gl) { build(); cv.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; }); cv.addEventListener('webglcontextrestored', () => { lost = false; cv.width = 0; build(); }); }
   function simple() { // the same swirl worked out without the graphics chip, small and soft
