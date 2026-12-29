@@ -1,6 +1,6 @@
 name: Trial build
 on: { push: { branches: [build-check] } }
-permissions: { contents: read }
+permissions: { contents: write }
 jobs:
   trial:
     runs-on: ubuntu-latest
@@ -34,13 +34,7 @@ jobs:
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           script: |
-            adb install build/out/Tongits.apk
-            adb logcat -c
-            adb shell am start -W -n com.ineednerfs.tongits/.MainActivity
-            sleep 4 && adb exec-out screencap -p > shot1.png
-            sleep 25 && adb exec-out screencap -p > shot2.png
-            adb shell pidof com.ineednerfs.tongits
-            adb logcat -d | grep -E "AndroidRuntime|chromium.*(ERROR|CONSOLE)|FATAL|tongits" | tail -40 || true
+            bash .github/try.sh
       - if: always()
-        uses: actions/upload-artifact@v4
-        with: { name: trial, path: "shot*.png", if-no-files-found: ignore }
+        run: |
+          git checkout -q --orphan build-shots && git rm -rfq --cached . && git add -f shot*.png crash.txt && git -c user.name=trial -c user.email=trial@example.com commit -qm shots && git push -qf origin build-shots
