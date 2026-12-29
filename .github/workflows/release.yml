@@ -4,7 +4,7 @@ permissions: { contents: write }
 jobs:
   trial:
     runs-on: ubuntu-latest
-    env: { KEY_PASSWORD: throwaway-trial-key }
+    env: { GH_TOKEN: "${{ github.token }}", KEY_PASSWORD: '${{ secrets.KEY_PASSWORD }}' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -12,8 +12,6 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: 8.11.1 }
       - run: |
-          rm android/signing.p12
-          keytool -genkeypair -keystore android/signing.p12 -storetype PKCS12 -storepass "$KEY_PASSWORD" -alias tongits -keyalg RSA -keysize 2048 -validity 30 -dname CN=Trial
           curl -fsSL --retry 3 -o /tmp/jersey10.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/jersey10/Jersey10-Regular.ttf
           ./pack.sh /tmp/jersey10.ttf
           cd android && gradle --no-daemon assembleRelease
