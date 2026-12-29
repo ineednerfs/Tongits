@@ -152,7 +152,7 @@ public class MainActivity extends Activity {
             });
         }
 
-        @JavascriptInterface public void restart() { runOnUiThread(() -> { if (web != null) launch(); }); }
+        @JavascriptInterface public void restart() { runOnUiThread(() -> { if (web != null) recreate(); }); }
 
         @JavascriptInterface public void openDownload() { runOnUiThread(() -> browse(Uri.parse(getString(R.string.update_base) + "Tongits.apk"))); }
     }
